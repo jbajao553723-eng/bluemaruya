@@ -67,6 +67,18 @@
     catch (error) { if (error.name === 'AbortError') throw new Error('The connection is taking too long. Please try again.'); throw new Error('Unable to connect. Check your connection and try again.'); }
     finally { clearTimeout(timer); }
   }
+  async function parseAuthJson(response) {
+    const text = await response.text();
+    if (text) {
+      try { return JSON.parse(text); } catch {}
+    }
+    if (response.status === 404 || response.status === 405) {
+      throw new Error('Sign-in service is unavailable here. If running locally, start the app with "node scripts/serve.mjs".');
+    }
+    throw new Error(response.status >= 500
+      ? 'Sign-in service returned an empty server error. Please try again in a moment.'
+      : 'Unexpected response from the sign-in service. Please try again.');
+  }
   function applyPreferences() {
     if (!member) return;
     const prefs = window.memberPreferencesStore.read(member.username);
@@ -175,7 +187,7 @@
     try {
       const response = await authFetch();
       if (!response.ok) throw new Error();
-      const data = await response.json();
+      const data = await parseAuthJson(response);
       if (generation !== authGeneration) return;
       if (data.authenticated) {
         if (!signedIn) showMember(data);
@@ -200,7 +212,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: form.username.value, password: password.value })
       });
-      const data = await response.json();
+      const data = await parseAuthJson(response);
       if (!response.ok || !data.authenticated) throw new Error(data.error || 'Please try again.');
       try { if (rememberUsername.checked) localStorage.setItem('blue-maruya-login-username', data.username); else localStorage.removeItem('blue-maruya-login-username'); } catch {}
       showMember(data);
@@ -258,7 +270,7 @@
     button.disabled = true; settingsMessage(selector, 'Saving…');
     try {
       const response = await authFetch({ method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const data = await response.json();
+      const data = await parseAuthJson(response);
       if (response.status === 401) { showLogin(data.error); return; }
       if (!response.ok) throw new Error(data.error || 'Unable to save. Please try again.');
       updateMember(data); settingsMessage(selector, data.message);
