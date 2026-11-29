@@ -1489,8 +1489,6 @@ body.netflix.cinematic .footer { margin-top: clamp(24px, 3vw, 44px); padding: 32
 body.netflix.cinematic .footer :is(p, .footer-bottom, .tmdb-credit) { color: #808080; }
 body.netflix.cinematic .app-toast { background: #222227; border: 1px solid rgba(255, 255, 255, .16); border-radius: 8px; }
 body.netflix.cinematic .form-control:focus { border-color: #fff; }
-body.netflix.cinematic .login-member-switch button[aria-pressed="true"] { border-color: var(--accent); background: #2a1314; }
-body.netflix.cinematic .login-member-switch [aria-pressed="true"] .login-member-avatar { background: var(--accent); color: #fff; }
 body.netflix.cinematic .login-scene-story h1 em { color: var(--accent); }
 body.netflix.cinematic .back-top { border-radius: 50%; background: rgba(24, 24, 28, .88); border-color: rgba(255, 255, 255, .28); }
 

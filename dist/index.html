@@ -20,18 +20,18 @@
   <link rel="stylesheet" href="cinema-plus.css?v=plus1">
   <link rel="stylesheet" href="refresh.css?v=refresh1">
   <link rel="stylesheet" href="dashboard-v2.css?v=dashboard2">
-  <script src="entrance.js?v=1" defer></script>
+  <script src="entrance.js?v=2" defer></script>
   <script src="experience.js?v=cinematic2" defer></script>
   <script src="member-preferences.js?v=dashboard2" defer></script>
-  <script src="auth.js?v=cinematic1" defer></script>
+  <script src="auth.js?v=cinematic2" defer></script>
   <script src="login-scene.js?v=cinematic1" defer></script>
   <script src="preferences.js?v=pink1" defer></script>
   <script src="watch-history.js?v=dashboard2" defer></script>
   <script src="player-kit.js?v=refresh1" defer></script>
   <script src="app.js?v=netflix3" defer></script>
   <link rel="stylesheet" href="cinematic.css?v=1">
-  <link rel="stylesheet" href="entrance.css?v=1">
-  <link rel="stylesheet" href="netflix.css?v=3">
+  <link rel="stylesheet" href="entrance.css?v=2">
+  <link rel="stylesheet" href="netflix.css?v=4">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,6 +46,7 @@
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 5c6 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M3 3l18 18"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></symbol>
     <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 2 4 4 4-4M8 23h8"/></symbol>
@@ -58,23 +59,38 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol></defs></svg>
   <div class="brand-intro fixed inset-0 z-[1000] grid min-h-dvh place-items-center bg-cinema-950" id="brandIntro" role="dialog" aria-modal="true" aria-label="blue maruya opening">
-    <button class="intro-skip" id="skipIntro" type="button">Skip intro</button>
-    <div class="brand-intro-stage" aria-hidden="true"><span class="brand-aperture"></span><strong>B</strong><p>blue maruya</p></div>
+    <button class="intro-skip" id="skipIntro" type="button">Skip</button>
+    <div class="brand-intro-stage" aria-hidden="true">
+      <span class="brand-intro-glow"></span>
+      <svg class="brand-intro-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="introBGrad" x1="12" y1="8" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff333e"/>
+            <stop offset="52%" stop-color="#e50914"/>
+            <stop offset="100%" stop-color="#b80710"/>
+          </linearGradient>
+        </defs>
+        <path class="brand-b-glyph" d="M14 10v27h10c8 0 12-5 12-12s-4-11-11-11c-2 0-4 1-5 2v-6zm6 14c0-3 2-5 5-5s5 2 5 6-2 6-5 6h-5z" fill="url(#introBGrad)"/>
+        <circle class="brand-b-dot" cx="37" cy="36" r="3" fill="#faf9f7"/>
+      </svg>
+    </div>
   </div>
   <section class="profile-gate fixed inset-0 z-[900] min-h-dvh bg-cinema-950 text-cinema-cream" id="profileGate" aria-labelledby="profileGateTitle" hidden>
     <header class="profile-gate-header"><a class="wordmark" href="/" aria-label="blue maruya home"><img src="assets/brand.svg" alt="">blue <span>maruya</span></a><button class="install-link" type="button" data-install><svg><use href="#i-download"/></svg><span data-install-label>Get the app</span></button></header>
     <div class="profile-gate-content mx-auto flex min-h-[calc(100dvh-148px)] w-full max-w-5xl flex-col items-center justify-center px-5 py-10 text-center">
+      <p class="profile-gate-eyebrow">PRIVATE CINEMA</p>
       <h1 id="profileGateTitle">Who’s watching?</h1><p>Choose your profile to enter your private cinema.</p>
       <div class="profile-choice-grid mt-10 grid w-full grid-cols-3 gap-3 sm:gap-7" role="group" aria-label="Choose your cinema profile">
-        <button class="profile-choice" type="button" data-profile-target="wakengwapo"><span class="profile-art profile-art-waken"><img src="assets/profile-gojo.jpg" alt="" width="735" height="783"></span><strong>Waken</strong><small>Screening room</small></button>
-        <button class="profile-choice" type="button" data-profile-target="kdumangas"><span class="profile-art profile-art-kristine"><img src="assets/profile-rapunzel.jpg" alt="" width="736" height="736"></span><strong>Kristine</strong><small>Cozy corner</small></button>
-        <button class="profile-choice" type="button" data-profile-target="guest"><span class="profile-art profile-art-guest"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120H0z" fill="#512d91"/><path d="M0 0h56L0 76z" fill="#1db27a"/><path d="M120 0H62l58 74z" fill="#2385c7"/><circle cx="42" cy="54" r="5" fill="#fff"/><circle cx="78" cy="54" r="5" fill="#fff"/><path d="M42 79h36" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></span><strong>Guest</strong><small>Open screening</small></button>
+        <button class="profile-choice" type="button" data-profile-target="wakengwapo"><span class="profile-art profile-art-waken"><img src="assets/profile-gojo.jpg" alt="" width="735" height="783"></span><strong>Waken</strong><small>Screening room</small><span class="profile-recent-badge" hidden>Last used</span></button>
+        <button class="profile-choice" type="button" data-profile-target="kdumangas"><span class="profile-art profile-art-kristine"><img src="assets/profile-rapunzel.jpg" alt="" width="736" height="736"></span><strong>Kristine</strong><small>Cozy corner</small><span class="profile-recent-badge" hidden>Last used</span></button>
+        <button class="profile-choice" type="button" data-profile-target="guest"><span class="profile-art profile-art-guest"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120H0z" fill="#512d91"/><path d="M0 0h56L0 76z" fill="#1db27a"/><path d="M120 0H62l58 74z" fill="#2385c7"/><circle cx="42" cy="54" r="5" fill="#fff"/><circle cx="78" cy="54" r="5" fill="#fff"/><path d="M42 79h36" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></span><strong>Guest</strong><small>Open screening</small><span class="profile-recent-badge" hidden>Last used</span></button>
       </div>
+      <p class="profile-gate-notice" id="profileGateNotice" role="status" aria-live="polite" hidden></p>
       <p class="profile-help">Profile names and passwords can be managed after signing in.</p>
     </div>
     <footer class="profile-gate-footer"><span>© <span class="current-year">2026</span> blue maruya</span><span>Your own pace. Your own screen.</span></footer>
   </section>
-  <section class="login-screen" id="loginScreen" aria-labelledby="loginTitle">
+  <section class="login-screen" id="loginScreen" aria-labelledby="loginTitle" hidden>
     <header class="login-header"><a class="wordmark" href="/" aria-label="blue maruya home"><img src="assets/brand.svg" alt="">blue <span>maruya</span><b>.</b></a><span class="login-header-caption">A PRIVATE CINEMA CLUB</span><button class="install-link" type="button" data-install><svg><use href="#i-download"/></svg><span data-install-label>Get the app</span></button></header>
     <div class="login-layout">
       <div class="login-scene">
@@ -86,16 +102,22 @@
       </div>
       <div class="login-entry"><div class="login-card">
         <div class="login-card-top"><span class="entry-section-number">01 / SIGN IN</span><span class="entry-symbol"><svg><use href="#i-play"/></svg></span></div>
-        <button class="back-to-profiles" id="backToProfiles" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All profiles</button>
-        <div class="selected-profile" id="selectedProfile"><span class="profile-avatar selected-profile-avatar" id="loginSelectedAvatar"></span><span><small>SIGNING IN AS</small><strong id="loginSelectedName">Waken</strong></span></div>
+        <div class="login-card-nav">
+          <button class="back-to-profiles" id="backToProfiles" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>All profiles</span></button>
+          <div class="login-member-switch" role="group" aria-label="Switch cinema profile">
+            <button type="button" data-login-member="wakengwapo" aria-pressed="false" title="Switch to Waken"><span class="profile-avatar login-member-avatar" data-avatar="wakengwapo" aria-hidden="true"></span><strong>Waken</strong></button>
+            <button type="button" data-login-member="kdumangas" aria-pressed="false" title="Switch to Kristine"><span class="profile-avatar login-member-avatar pink" data-avatar="kdumangas" aria-hidden="true"></span><strong>Kristine</strong></button>
+            <button type="button" data-login-member="guest" aria-pressed="false" title="Switch to Guest"><span class="profile-avatar login-member-avatar guest" data-avatar="guest" aria-hidden="true"></span><strong>Guest</strong></button>
+          </div>
+        </div>
+        <div class="selected-profile" id="selectedProfile"><span class="profile-avatar selected-profile-avatar" id="loginSelectedAvatar"></span><span><small id="loginSelectedRoom">SCREENING ROOM</small><strong id="loginSelectedName">Waken</strong></span></div>
         <h2 id="loginTitle">Welcome back.</h2><p class="login-intro">Enter your password to continue your movie night.</p>
-        <div class="login-member-switch" role="group" aria-label="Choose your cinema profile"><button type="button" data-login-member="wakengwapo" aria-pressed="false"><span class="login-member-avatar">W</span><span><strong>Waken</strong><small>THE SCREENING ROOM</small></span><b>↗</b></button><button type="button" data-login-member="kdumangas" aria-pressed="false"><span class="login-member-avatar pink">K</span><span><strong>Kristine</strong><small>THE COZY CORNER</small></span><b>↗</b></button><button type="button" data-login-member="guest" aria-pressed="false"><span class="login-member-avatar guest">G</span><span><strong>Guest</strong><small>OPEN SCREENING ROOM</small></span><b>↗</b></button></div>
         <form id="loginForm" aria-describedby="loginMessage">
           <div class="login-field login-username-field"><label class="form-label" for="username">Username</label><div class="login-input-wrap"><svg><use href="#i-user"/></svg><input class="form-control" id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required maxlength="80" autocapitalize="none" spellcheck="false"></div></div>
-          <div class="login-field"><label class="form-label" for="password">Password</label><div class="login-input-wrap password-field"><svg><use href="#i-shield"/></svg><input class="form-control" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="256"><button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div></div>
-          <div class="login-options"><label><input type="checkbox" id="rememberUsername"> Remember my username</label><span id="capsLockHint" hidden>Caps Lock is on</span></div>
-          <p class="login-message" id="loginMessage" role="status" aria-live="polite">Checking your session…</p>
-          <button class="button button-primary w-full" id="loginSubmit" type="submit" disabled><span>Sign in</span><svg><use href="#i-arrow"/></svg></button>
+          <div class="login-field"><label class="form-label" for="password">Password</label><div class="login-input-wrap password-field" id="passwordWrap"><svg><use href="#i-shield"/></svg><input class="form-control" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="256"><button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div></div>
+          <div class="login-options"><label><input type="checkbox" id="rememberUsername"> Remember this profile</label><span id="capsLockHint" hidden>Caps Lock is on</span></div>
+          <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+          <button class="button button-primary w-full" id="loginSubmit" type="submit" disabled><span class="login-submit-spinner" aria-hidden="true"></span><span class="login-submit-label">Sign in</span><svg class="login-submit-arrow"><use href="#i-arrow"/></svg></button>
         </form>
         <div class="entry-divider"><span></span><svg><use href="#i-film"/></svg><span></span></div><p class="entry-footnote">Need your password? Ask Waken for access.</p>
       </div><div class="entry-bottom"><span>MOVIES</span><span>SERIES</span><span>YOUR OWN PACE</span></div></div>

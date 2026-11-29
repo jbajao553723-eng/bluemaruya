@@ -16,17 +16,49 @@
   const rememberUsername = document.querySelector('#rememberUsername');
   const profileChoices = [...document.querySelectorAll('[data-login-member]')];
   const allowedMembers = ['wakengwapo', 'kdumangas', 'guest'];
-  const profileNames = { wakengwapo: 'Waken', kdumangas: 'Kristine', guest: 'Guest' };
+  const profileMeta = {
+    wakengwapo: { name: 'Waken', room: 'SCREENING ROOM', greeting: 'Welcome back, Waken.' },
+    kdumangas: { name: 'Kristine', room: 'COZY CORNER', greeting: 'Welcome back, Kristine.' },
+    guest: { name: 'Guest', room: 'OPEN SCREENING', greeting: 'Welcome, Guest.' }
+  };
+  const passwordWrap = document.querySelector('#passwordWrap');
+  const passwordToggle = document.querySelector('#passwordToggle');
+  function setPasswordVisible(reveal) {
+    password.type = reveal ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(reveal));
+    passwordToggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    passwordToggle.querySelector('use')?.setAttribute('href', reveal ? '#i-eye-off' : '#i-eye');
+  }
+  function shakePassword() {
+    if (!passwordWrap) return;
+    passwordWrap.classList.remove('is-shaking');
+    void passwordWrap.offsetWidth;
+    passwordWrap.classList.add('is-shaking');
+    passwordWrap.addEventListener('animationend', () => passwordWrap.classList.remove('is-shaking'), { once: true });
+  }
   function selectProfile(username) {
+    const meta = profileMeta[username] || { name: username || 'Member', room: 'SIGNING IN AS', greeting: 'Welcome back.' };
     profileChoices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.loginMember === username)));
     document.body.dataset.loginMember = username === 'kdumangas' ? 'kristine' : username === 'guest' ? 'guest' : 'waken';
     const selectedAvatar = document.querySelector('#loginSelectedAvatar');
     selectedAvatar.dataset.avatar = username;
-    document.querySelector('#loginSelectedName').textContent = profileNames[username] || username;
+    document.querySelector('#loginSelectedName').textContent = meta.name;
+    const roomEl = document.querySelector('#loginSelectedRoom');
+    if (roomEl) roomEl.textContent = meta.room;
+    const titleEl = document.querySelector('#loginTitle');
+    if (titleEl) titleEl.textContent = meta.greeting;
   }
   try { const saved = localStorage.getItem('blue-maruya-login-username'); if (allowedMembers.includes(saved)) { form.username.value = saved; rememberUsername.checked = true; selectProfile(saved); } } catch {}
-  profileChoices.forEach(button => button.addEventListener('click', () => { form.username.value = button.dataset.loginMember; selectProfile(form.username.value); password.focus(); }));
+  profileChoices.forEach(button => button.addEventListener('click', () => {
+    const changed = form.username.value !== button.dataset.loginMember;
+    form.username.value = button.dataset.loginMember;
+    selectProfile(form.username.value);
+    passwordWrap?.classList.remove('is-shaking');
+    if (changed) { password.value = ''; setPasswordVisible(false); setMessage(''); }
+    if (!screen.hidden) password.focus();
+  }));
   form.username.addEventListener('input', () => selectProfile(form.username.value.trim()));
+  password.addEventListener('input', () => { passwordWrap?.classList.remove('is-shaking'); if (message.classList.contains('is-error')) setMessage(''); });
   password.addEventListener('keyup', event => { document.querySelector('#capsLockHint').hidden = !event.getModifierState?.('CapsLock'); });
   password.addEventListener('blur', () => { document.querySelector('#capsLockHint').hidden = true; });
   async function authFetch(options = {}) {
@@ -108,20 +140,20 @@
     document.querySelector('#memberDashboardIntro').hidden = true;
     document.querySelector('#wakenDashboardIntro').hidden = true;
     changePasswordForm.reset(); profileForm.reset();
-    screen.hidden = false;
+    if (!document.querySelector('#profileGate')) screen.hidden = false;
     shell.hidden = true;
     document.body.classList.remove('dialog-open');
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     document.querySelector('#player').removeAttribute('src');
     document.querySelector('#toast').classList.remove('visible');
     password.value = '';
-    password.type = 'password'; document.querySelector('#passwordToggle').setAttribute('aria-pressed','false'); document.querySelector('#passwordToggle').setAttribute('aria-label','Show password');
+    setPasswordVisible(false);
     submit.disabled = false;
     setMessage(text, Boolean(text));
     document.body.dataset.authState = 'signed-out';
-    window.dispatchEvent(new CustomEvent('auth:state', { detail: { authenticated: false } }));
+    window.dispatchEvent(new CustomEvent('auth:state', { detail: { authenticated: false, message: text } }));
     if (wasSignedIn) window.scrollTo({top:0,behavior:'instant'});
-    if (wasSignedIn) window.dispatchEvent(new Event('member:signed-out'));
+    if (wasSignedIn) window.dispatchEvent(new CustomEvent('member:signed-out', { detail: { message: text } }));
   }
   function showMember(data) {
     signedIn = true;
@@ -159,7 +191,8 @@
     ++authGeneration;
     submit.disabled = true;
     form.setAttribute('aria-busy','true');
-    submit.querySelector('span').textContent = 'Signing in…';
+    const submitLabel = submit.querySelector('.login-submit-label') || submit.querySelector('span');
+    if (submitLabel) submitLabel.textContent = 'Signing in…';
     setMessage('');
     try {
       const response = await authFetch({
@@ -173,19 +206,17 @@
       showMember(data);
     } catch (error) {
       setMessage(error.message || 'Unable to sign in. Please try again.', true);
+      shakePassword();
       password.value = '';
       password.focus();
     } finally {
       submit.disabled = false;
       form.setAttribute('aria-busy','false');
-      submit.querySelector('span').textContent = 'Sign in';
+      if (submitLabel) submitLabel.textContent = 'Sign in';
     }
   });
-  document.querySelector('#passwordToggle').addEventListener('click', event => {
-    const reveal = password.type === 'password';
-    password.type = reveal ? 'text' : 'password';
-    event.currentTarget.setAttribute('aria-pressed', reveal);
-    event.currentTarget.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+  passwordToggle.addEventListener('click', () => {
+    setPasswordVisible(password.type === 'password');
   });
   document.querySelector('#logoutButton').addEventListener('click', async event => {
     const button = event.currentTarget;
