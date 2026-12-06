@@ -6,7 +6,6 @@
   const gateNotice = document.querySelector('#profileGateNotice');
   const profileButtons = [...document.querySelectorAll('[data-profile-target]')];
   const loginMemberButtons = [...document.querySelectorAll('[data-login-member]')];
-  const editAvatarsToggle = document.querySelector('#toggleEditAvatars');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let introBeatDone = false;
@@ -15,19 +14,8 @@
   let selectedProfile = '';
   let lastProfile = '';
   let transitioning = false;
-  let editingAvatars = false;
   let introTimer;
   let waitFallbackTimer;
-
-  function setEditAvatarsMode(active) {
-    editingAvatars = Boolean(active);
-    profileGate?.classList.toggle('is-editing-avatars', editingAvatars);
-    if (editAvatarsToggle) {
-      editAvatarsToggle.setAttribute('aria-pressed', String(editingAvatars));
-      const label = editAvatarsToggle.querySelector('span');
-      if (label) label.textContent = editingAvatars ? 'Done editing' : 'Edit avatars';
-    }
-  }
 
   function triggerEnter(element) {
     if (!element || reducedMotion.matches) return;
@@ -129,10 +117,6 @@
 
   function chooseProfile(username) {
     if (transitioning || !username) return;
-    if (editingAvatars) {
-      window.profileAvatars?.openEditor(username);
-      return;
-    }
     transitioning = true;
     selectedProfile = username;
     lastProfile = username;
@@ -203,11 +187,7 @@
     });
   });
 
-  document.querySelector('#backToProfiles').addEventListener('click', () => {
-    setEditAvatarsMode(false);
-    returnToProfiles();
-  });
-  editAvatarsToggle?.addEventListener('click', () => setEditAvatarsMode(!editingAvatars));
+  document.querySelector('#backToProfiles').addEventListener('click', returnToProfiles);
 
   document.querySelector('#skipIntro').addEventListener('click', event => {
     event.stopPropagation();
@@ -227,17 +207,10 @@
     if (document.querySelector('dialog[open]')) return;
 
     if (!profileGate.hidden && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      if (event.key === 'Escape' && editingAvatars) {
+      const idx = ['1', '2', '3', '4', '5'].indexOf(event.key);
+      if (idx !== -1 && profileButtons[idx]) {
         event.preventDefault();
-        setEditAvatarsMode(false);
-        return;
-      }
-      if (!editingAvatars) {
-        const idx = ['1', '2', '3', '4', '5'].indexOf(event.key);
-        if (idx !== -1 && profileButtons[idx]) {
-          event.preventDefault();
-          chooseProfile(profileButtons[idx].dataset.profileTarget);
-        }
+        chooseProfile(profileButtons[idx].dataset.profileTarget);
       }
       return;
     }
@@ -254,7 +227,6 @@
   window.addEventListener('auth:state', event => presentAuthState(event.detail || {}));
   window.addEventListener('member:signed-out', event => {
     selectedProfile = '';
-    setEditAvatarsMode(false);
     presentAuthState(event.detail || {});
   });
   window.addEventListener('member:signed-in', () => {

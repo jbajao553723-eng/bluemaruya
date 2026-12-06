@@ -273,22 +273,23 @@
       }
     });
 
-    // Delegate click on any [data-edit-avatar] button (profile gate, login screen, settings)
+    // Delegate click on any [data-edit-avatar] button (dashboard Settings only, after signing in)
     document.addEventListener('click', event => {
       const trigger = event.target.closest('[data-edit-avatar]');
       if (!trigger) return;
       event.preventDefault();
       event.stopPropagation();
-      const targetUser = trigger.dataset.editAvatar === 'current'
-        ? (root.memberAuth?.currentMember()?.username || document.querySelector('#loginSelectedAvatar')?.dataset.avatar)
-        : trigger.dataset.editAvatar;
+      if (!root.memberAuth?.isAuthenticated?.()) return;
+      const targetUser = root.memberAuth.currentMember()?.username;
       if (targetUser && members.includes(targetUser)) {
         openEditor(targetUser);
       }
     });
 
     function openEditor(username) {
-      if (!members.includes(username)) return;
+      if (!root.memberAuth?.isAuthenticated?.()) return;
+      const signedInUser = root.memberAuth.currentMember()?.username;
+      if (!username || username !== signedInUser || !members.includes(username)) return;
       activeUser = username;
       setStatus('');
       syncDialog();
