@@ -1,6 +1,6 @@
 const IMGFLIP_URL = 'https://api.imgflip.com/get_memes';
 const CACHE_TTL_MS = 10 * 60 * 1000;
-const SLIDE_COUNT = 4;
+const MAX_SLIDES = 100;
 
 let cachedMemes = null;
 let cachedAt = 0;
@@ -20,12 +20,13 @@ function pickSlides(memes, count) {
     Number(meme.width) >= 400 &&
     Number(meme.height) >= 300
   );
-  const list = (pool.length >= count ? pool : memes.filter(m => m && typeof m.url === 'string' && /^https:\/\//i.test(m.url))).slice();
+  const list = (pool.length >= 4 ? pool : memes.filter(m => m && typeof m.url === 'string' && /^https:\/\//i.test(m.url))).slice();
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
-  return list.slice(0, count).map(meme => ({
+  const limit = count ? Math.min(list.length, count) : list.length;
+  return list.slice(0, limit).map(meme => ({
     id: String(meme.id || ''),
     name: String(meme.name || 'Meme').slice(0, 80),
     url: meme.url,
@@ -64,8 +65,11 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return json(res, 405, { error: 'Method not allowed' });
   }
-  const requested = Number(req.query?.count);
-  const count = Number.isFinite(requested) ? Math.min(8, Math.max(1, Math.trunc(requested))) : SLIDE_COUNT;
+  const rawCount = req.query?.count;
+  const requested = Number(rawCount);
+  const count = rawCount && rawCount !== 'all' && Number.isFinite(requested)
+    ? Math.min(MAX_SLIDES, Math.max(1, Math.trunc(requested)))
+    : MAX_SLIDES;
   try {
     const memes = await fetchImgflipMemes();
     return json(res, 200, { slides: pickSlides(memes, count) }, 'no-store');
