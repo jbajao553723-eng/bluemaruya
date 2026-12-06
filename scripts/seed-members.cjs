@@ -1,6 +1,6 @@
-const { readMember, writeMember } = require('../lib/members');
+const { seeds, readMember, writeMember } = require('../lib/members');
 (async () => {
-  for (const username of ['wakengwapo', 'kdumangas', 'guest']) {
+  for (const username of Object.keys(seeds)) {
     const record = await readMember(username);
     if (!record.etag) { await writeMember(record.member, null); console.log('Initialized private account:', username); }
     else console.log('Existing account preserved:', username);
