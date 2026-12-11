@@ -1,4 +1,4 @@
-// Per-profile editable avatars stored locally on the device (resized square data URLs).
+// Per-profile editable avatars synced with Supabase cloud accounts (with localStorage cache).
 ((root) => {
   const members = ['wakengwapo', 'kdumangas', 'cheshe', 'joemme', 'guest'];
   const STORAGE_KEY = 'blue-maruya-avatars:v1';
@@ -15,6 +15,12 @@
 
   function isValidAvatar(value) {
     return typeof value === 'string' && value.length > 32 && value.length <= MAX_DATA_URL_LENGTH && VALID_DATA_URL.test(value);
+  }
+
+  function registerAccount(username, label) {
+    if (typeof username !== 'string' || !/^[a-z0-9][a-z0-9._-]{1,29}$/.test(username)) return;
+    if (!members.includes(username)) members.push(username);
+    if (typeof label === 'string' && label.trim()) profileLabels[username] = label.trim().slice(0, 40);
   }
 
   function create(storage) {
@@ -60,7 +66,7 @@
       return writeAll(map);
     }
 
-    return { members, isValidAvatar, readAll, get, set, remove };
+    return { members, isValidAvatar, registerAccount, readAll, get, set, remove };
   }
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -87,7 +93,6 @@
   function applyAll() {
     const map = store.readAll();
 
-    // Profile Gate cards
     document.querySelectorAll('[data-profile-target]').forEach(card => {
       const username = card.dataset.profileTarget;
       const art = card.querySelector('.profile-art');
@@ -109,11 +114,48 @@
       }
     });
 
-    // Small avatars (login switcher, selected login avatar, top nav avatar, settings avatar, editor preview)
     document.querySelectorAll('[data-avatar]').forEach(el => {
       const username = el.dataset.avatar;
       applyAvatarToElement(el, username, map[username] || null);
     });
+  }
+
+  async function saveAvatarToCloud(dataUrl) {
+    const response = await fetch('/api/auth', {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'avatar', avatar: dataUrl || null })
+    });
+    const text = await response.text();
+    let data = {};
+    if (text) { try { data = JSON.parse(text); } catch {} }
+    if (!response.ok) throw new Error(data.error || 'Could not sync avatar to cloud.');
+    return data;
+  }
+
+  function syncProfiles(profiles) {
+    if (!Array.isArray(profiles)) return;
+    const map = store.readAll();
+    let changed = false;
+    for (const profile of profiles) {
+      if (!profile?.username) continue;
+      registerAccount(profile.username, profile.displayName);
+      if (isValidAvatar(profile.avatar)) {
+        if (map[profile.username] !== profile.avatar) {
+          map[profile.username] = profile.avatar;
+          changed = true;
+        }
+      } else if (profile.avatar === null && map[profile.username]) {
+        delete map[profile.username];
+        changed = true;
+      }
+    }
+    if (changed) {
+      try { root.localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch {}
+    }
+    applyAll();
   }
 
   function processImageFile(file) {
@@ -148,9 +190,9 @@
           ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          let dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.84);
           if (dataUrl.length > MAX_DATA_URL_LENGTH) {
-            dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.68);
           }
           if (!isValidAvatar(dataUrl)) {
             reject(new Error('Processed image is too large. Try a simpler image.'));
@@ -190,7 +232,9 @@
       const custom = store.get(activeUser);
       preview.dataset.avatar = activeUser;
       applyAvatarToElement(preview, activeUser, custom);
-      if (nameEl) nameEl.textContent = profileLabels[activeUser] || activeUser;
+      const current = root.memberAuth?.currentMember?.();
+      const label = (current?.username === activeUser && current.displayName) || profileLabels[activeUser] || activeUser;
+      if (nameEl) nameEl.textContent = label;
       if (resetBtn) resetBtn.hidden = !custom;
     }
 
@@ -205,16 +249,22 @@
 
     async function handleFile(file) {
       if (!activeUser || !file) return;
-      setStatus('Updating avatar…');
+      setStatus('Uploading profile photo…');
       try {
         const dataUrl = await processImageFile(file);
+        registerAccount(activeUser);
         if (!store.set(activeUser, dataUrl)) {
           throw new Error('Could not save on this device (storage may be full).');
         }
         applyAll();
         syncDialog();
-        setStatus('Avatar updated!');
-        root.dispatchEvent(new CustomEvent('avatar:updated', { detail: { username: activeUser } }));
+        try {
+          await saveAvatarToCloud(dataUrl);
+          setStatus('Profile photo saved to your cloud account!');
+        } catch {
+          setStatus('Saved on this device (cloud sync will retry next time).');
+        }
+        root.dispatchEvent(new CustomEvent('avatar:updated', { detail: { username: activeUser, avatar: dataUrl } }));
       } catch (error) {
         setStatus(error.message || 'Could not update avatar.', true);
       } finally {
@@ -228,13 +278,19 @@
       if (file) handleFile(file);
     });
 
-    resetBtn?.addEventListener('click', () => {
+    resetBtn?.addEventListener('click', async () => {
       if (!activeUser) return;
       store.remove(activeUser);
       applyAll();
       syncDialog();
-      setStatus('Restored default avatar.');
-      root.dispatchEvent(new CustomEvent('avatar:updated', { detail: { username: activeUser } }));
+      setStatus('Restoring default avatar…');
+      try {
+        await saveAvatarToCloud(null);
+        setStatus('Restored default avatar.');
+      } catch {
+        setStatus('Restored default avatar on this device.');
+      }
+      root.dispatchEvent(new CustomEvent('avatar:updated', { detail: { username: activeUser, avatar: null } }));
     });
 
     dropZone?.addEventListener('click', () => fileInput.click());
@@ -273,7 +329,6 @@
       }
     });
 
-    // Delegate click on any [data-edit-avatar] button (dashboard Settings only, after signing in)
     document.addEventListener('click', event => {
       const trigger = event.target.closest('[data-edit-avatar]');
       if (!trigger) return;
@@ -281,7 +336,8 @@
       event.stopPropagation();
       if (!root.memberAuth?.isAuthenticated?.()) return;
       const targetUser = root.memberAuth.currentMember()?.username;
-      if (targetUser && members.includes(targetUser)) {
+      if (targetUser) {
+        registerAccount(targetUser, root.memberAuth.currentMember()?.displayName);
         openEditor(targetUser);
       }
     });
@@ -289,7 +345,8 @@
     function openEditor(username) {
       if (!root.memberAuth?.isAuthenticated?.()) return;
       const signedInUser = root.memberAuth.currentMember()?.username;
-      if (!username || username !== signedInUser || !members.includes(username)) return;
+      if (!username || username !== signedInUser) return;
+      registerAccount(username, root.memberAuth.currentMember()?.displayName);
       activeUser = username;
       setStatus('');
       syncDialog();
@@ -301,8 +358,11 @@
   }
 
   root.profileAvatars = {
+    registerAccount,
+    syncProfiles,
     get: store.get,
     set: (username, dataUrl) => {
+      registerAccount(username);
       const ok = store.set(username, dataUrl);
       if (ok) applyAll();
       return ok;

@@ -1,6 +1,11 @@
 // Local viewing history is keyed by immutable account username, never display name.
 ((root) => {
   const accounts = ['wakengwapo', 'kdumangas', 'cheshe', 'joemme', 'guest'];
+  const registerAccount = username => {
+    if (typeof username === 'string' && /^[a-z0-9][a-z0-9._-]{1,29}$/.test(username) && !accounts.includes(username)) {
+      accounts.push(username);
+    }
+  };
   const key = username => {
     if (!accounts.includes(username)) throw new Error('A signed-in member is required');
     return `blue-maruya-history:${username}`;
@@ -37,6 +42,7 @@
     }
     function write(username, entries) { try { storage.setItem(key(username), JSON.stringify(entries)); return true; } catch { return false; } }
     return {
+      registerAccount,
       read,
       record(username, movie, season = 1, episode = 1, now = Date.now()) {
         const entry = normalize({ ...movie, season, episode, watchedAt: now });

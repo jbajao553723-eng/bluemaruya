@@ -14,7 +14,7 @@
   const profileForm = document.querySelector('#profileForm');
   const changePasswordForm = document.querySelector('#changePasswordForm');
   const rememberUsername = document.querySelector('#rememberUsername');
-  const profileChoices = [...document.querySelectorAll('[data-login-member]')];
+  const profileChoices = () => [...document.querySelectorAll('[data-login-member]')];
   const themeSwatches = [...document.querySelectorAll('#themePickerGrid [data-ui-theme]')];
   const allowedMembers = ['wakengwapo', 'kdumangas', 'cheshe', 'joemme', 'guest'];
   const profileMeta = {
@@ -24,6 +24,79 @@
     joemme: { name: 'Joemme', room: 'MIDNIGHT DEN', greeting: 'Welcome back, Joemme.' },
     guest: { name: 'Guest', room: 'OPEN SCREENING', greeting: 'Welcome, Guest.' }
   };
+  function registerMemberLocally(username, displayName) {
+    if (!username || !/^[a-z0-9][a-z0-9._-]{1,29}$/.test(username)) return;
+    if (!allowedMembers.includes(username)) allowedMembers.push(username);
+    if (!profileMeta[username]) {
+      const label = displayName || username;
+      profileMeta[username] = { name: label, room: 'MEMBER ROOM', greeting: `Welcome back, ${label}.` };
+    } else if (displayName) {
+      profileMeta[username].name = displayName;
+    }
+    window.watchHistory?.registerAccount?.(username);
+    window.memberPreferencesStore?.registerAccount?.(username);
+    window.profileAvatars?.registerAccount?.(username, displayName);
+  }
+  function bindLoginMemberButton(button) {
+    if (button.dataset.boundLoginMember) return;
+    button.dataset.boundLoginMember = '1';
+    button.addEventListener('click', () => {
+      const changed = form.username.value !== button.dataset.loginMember;
+      form.username.value = button.dataset.loginMember;
+      selectProfile(form.username.value);
+      passwordWrap?.classList.remove('is-shaking');
+      if (changed) { password.value = ''; setPasswordVisible(false); setMessage(''); }
+      if (!screen.hidden) password.focus();
+    });
+  }
+  async function syncPublicProfiles() {
+    try {
+      const response = await fetch('/api/auth?mode=profiles', { cache: 'no-store' });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!Array.isArray(data?.profiles)) return;
+      const gateGrid = document.querySelector('.profile-choice-grid');
+      const switcher = document.querySelector('.login-member-switch');
+      for (const p of data.profiles) {
+        if (!p?.username) continue;
+        registerMemberLocally(p.username, p.displayName);
+        if (gateGrid && !gateGrid.querySelector(`[data-profile-target="${CSS.escape(p.username)}"]`)) {
+          const slot = document.createElement('div');
+          slot.className = 'profile-card-slot';
+          const initial = (p.displayName || p.username)[0].toUpperCase();
+          slot.innerHTML = `<button class="profile-choice" type="button" data-profile-target="${p.username}"><span class="profile-art profile-art-custom"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#272733"/><text x="60" y="75" text-anchor="middle" fill="#fff" font-family="Manrope, sans-serif" font-size="48" font-weight="800">${initial}</text></svg></span><strong></strong><small>Member room</small><span class="profile-recent-badge" hidden>Last used</span></button>`;
+          slot.querySelector('strong').textContent = p.displayName || p.username;
+          slot.querySelector('button').addEventListener('click', () => {
+            form.username.value = p.username;
+            selectProfile(p.username);
+            const gate = document.querySelector('#profileGate');
+            if (gate) gate.hidden = true;
+            screen.hidden = false;
+            password.focus();
+          });
+          gateGrid.append(slot);
+        }
+        if (switcher && !switcher.querySelector(`[data-login-member="${CSS.escape(p.username)}"]`)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.loginMember = p.username;
+          btn.setAttribute('aria-pressed', 'false');
+          btn.title = `Switch to ${p.displayName || p.username}`;
+          const av = document.createElement('span');
+          av.className = 'profile-avatar login-member-avatar';
+          av.dataset.avatar = p.username;
+          av.setAttribute('aria-hidden', 'true');
+          av.textContent = (p.displayName || p.username)[0].toUpperCase();
+          const strong = document.createElement('strong');
+          strong.textContent = p.displayName || p.username;
+          btn.append(av, strong);
+          bindLoginMemberButton(btn);
+          switcher.append(btn);
+        }
+      }
+      window.profileAvatars?.syncProfiles?.(data.profiles);
+    } catch {}
+  }
   const themeMeta = {
     crimson: { label: 'Crimson', color: '#141414' },
     midnight: { label: 'Midnight', color: '#0b1120' },
@@ -50,7 +123,7 @@
   }
   function selectProfile(username) {
     const meta = profileMeta[username] || { name: username || 'Member', room: 'SIGNING IN AS', greeting: 'Welcome back.' };
-    profileChoices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.loginMember === username)));
+    profileChoices().forEach(button => button.setAttribute('aria-pressed', String(button.dataset.loginMember === username)));
     document.body.dataset.loginMember = username === 'kdumangas' ? 'kristine' : username === 'wakengwapo' ? 'waken' : (username || 'waken');
     const selectedAvatar = document.querySelector('#loginSelectedAvatar');
     selectedAvatar.dataset.avatar = username;
@@ -61,15 +134,8 @@
     if (titleEl) titleEl.textContent = meta.greeting;
     window.profileAvatars?.applyAll();
   }
-  try { const saved = localStorage.getItem('blue-maruya-login-username'); if (allowedMembers.includes(saved)) { form.username.value = saved; rememberUsername.checked = true; selectProfile(saved); } } catch {}
-  profileChoices.forEach(button => button.addEventListener('click', () => {
-    const changed = form.username.value !== button.dataset.loginMember;
-    form.username.value = button.dataset.loginMember;
-    selectProfile(form.username.value);
-    passwordWrap?.classList.remove('is-shaking');
-    if (changed) { password.value = ''; setPasswordVisible(false); setMessage(''); }
-    if (!screen.hidden) password.focus();
-  }));
+  try { const saved = localStorage.getItem('blue-maruya-login-username'); if (saved && /^[a-z0-9][a-z0-9._-]{1,29}$/.test(saved)) { form.username.value = saved; rememberUsername.checked = true; selectProfile(saved); } } catch {}
+  profileChoices().forEach(bindLoginMemberButton);
   form.username.addEventListener('input', () => selectProfile(form.username.value.trim()));
   password.addEventListener('input', () => { passwordWrap?.classList.remove('is-shaking'); if (message.classList.contains('is-error')) setMessage(''); });
   password.addEventListener('keyup', event => { document.querySelector('#capsLockHint').hidden = !event.getModifierState?.('CapsLock'); });
@@ -130,8 +196,16 @@
   }
 
   function updateMember(data) {
-    member = { username: data.username, displayName: data.displayName || data.username };
-    const pink = member.username === 'kdumangas';
+    const isAdmin = data.username === 'wakengwapo';
+    member = { username: data.username, displayName: data.displayName || data.username, isAdmin, avatar: data.avatar || null };
+    registerMemberLocally(member.username, member.displayName);
+    if (member.avatar) {
+      window.profileAvatars?.set?.(member.username, member.avatar);
+    }
+    const adminBtn = document.querySelector('#adminButton');
+    if (adminBtn) adminBtn.hidden = !isAdmin;
+    const adminLi = adminBtn?.closest('li');
+    if (adminLi) adminLi.hidden = !isAdmin;
     document.body.dataset.memberTheme = 'cinema';
     document.body.dataset.memberAccount = member.username;
     document.querySelector('#dashboardMemberName').textContent = member.displayName;
@@ -140,9 +214,10 @@
     document.querySelector('#memberName').textContent = member.displayName;
     document.querySelector('#memberUsername').textContent = '@' + member.username;
     document.querySelector('#memberWelcome').textContent = 'Welcome, ' + member.displayName;
-    document.querySelector('#memberAvatar').textContent = '';
+    const initial = (member.displayName || member.username || '?')[0].toUpperCase();
+    document.querySelector('#memberAvatar').textContent = ['wakengwapo','kdumangas','cheshe','joemme','guest'].includes(member.username) ? '' : initial;
     document.querySelector('#memberAvatar').dataset.avatar = member.username;
-    document.querySelector('#settingsAvatar').textContent = '';
+    document.querySelector('#settingsAvatar').textContent = ['wakengwapo','kdumangas','cheshe','joemme','guest'].includes(member.username) ? '' : initial;
     document.querySelector('#settingsAvatar').dataset.avatar = member.username;
     document.querySelector('#settingsMemberName').textContent = member.displayName;
     document.querySelector('#settingsUsername').textContent = '@' + member.username;
@@ -312,6 +387,7 @@
     const saved = window.memberPreferencesStore.save(member.username, { uiTheme: nextTheme });
     if (saved) {
       applyPreferences();
+      window.cloudSync?.pushPreferences(window.memberPreferencesStore.read(member.username));
       settingsMessage('#experienceMessage', `${themeMeta[nextTheme].label} theme applied.`);
     } else {
       settingsMessage('#experienceMessage', 'Theme could not be saved on this device.', true);
@@ -328,7 +404,10 @@
       motion: document.querySelector('#enableMotion').checked,
       uiTheme
     });
-    if (saved) applyPreferences();
+    if (saved) {
+      applyPreferences();
+      window.cloudSync?.pushPreferences(window.memberPreferencesStore.read(member.username));
+    }
     settingsMessage('#experienceMessage', saved ? 'Your preferences have been saved.' : 'Preferences could not be saved on this device.', !saved);
   });
   document.querySelector('#kristineThemeToggle').addEventListener('click', () => {
@@ -336,6 +415,7 @@
     const preferences = window.memberPreferencesStore.read(member.username);
     if (window.memberPreferencesStore.save(member.username, { theme: preferences.theme === 'dark' ? 'light' : 'dark' })) {
       applyPreferences();
+      window.cloudSync?.pushPreferences(window.memberPreferencesStore.read(member.username));
       toast(document.body.dataset.kristineMode === 'dark' ? 'Dark mode is on' : 'Light mode is on');
     }
   });
@@ -344,11 +424,13 @@
     if (changePasswordForm.newPassword.value !== changePasswordForm.confirmPassword.value) { settingsMessage('#passwordMessage', 'Your new passwords do not match.', true); return; }
     saveSettings(changePasswordForm, '#passwordMessage', { action: 'password', currentPassword: changePasswordForm.currentPassword.value, newPassword: changePasswordForm.newPassword.value });
   });
-  window.memberAuth = { isAuthenticated: () => signedIn, currentMember: () => member, expire: () => showLogin('Your session ended. Please sign in again.') };
+  window.memberAuth = { isAuthenticated: () => signedIn, currentMember: () => member, applyPreferences, expire: () => showLogin('Your session ended. Please sign in again.') };
   // Recheck restored tabs and long-running sessions.
   window.addEventListener('pageshow', event => { if (event.persisted) checkSession(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && signedIn) checkSession(); });
   setInterval(() => { if (signedIn && !document.hidden) checkSession(); }, 5 * 60 * 1000);
   setInterval(() => { if (signedIn && !document.hidden) updateGreeting(); }, 60 * 1000);
+  window.addEventListener('profiles:changed', syncPublicProfiles);
+  syncPublicProfiles();
   checkSession();
 })();

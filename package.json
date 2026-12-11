@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i ./src/tailwind.css -o ./dist/tailwind.css --minify",
+    "build": "tailwindcss -i ./src/tailwind.css -o ./dist/tailwind.css --minify && node scripts/bundle-css.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node scripts/test-auth.cjs && node scripts/test-preferences.cjs && node scripts/test-history.cjs && node scripts/test-player.cjs && node scripts/test-discovery.cjs && node scripts/test-install.cjs && node scripts/test-interface.cjs",
     "test:preferences": "node scripts/test-preferences.cjs",

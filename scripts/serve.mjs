@@ -19,19 +19,22 @@ process.env.ACCOUNT_STORE_DIR ||= resolve('.local-members');
 const auth=require('../api/auth.js');
 const tmdb=require('../api/tmdb.js');
 const loginSlides=require('../api/login-slides.js');
+const sync=require('../api/sync.js');
+const admin=require('../api/admin.js');
 const root=resolve('dist');
 const types={'.webmanifest':'application/manifest+json; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
     const name=decodeURIComponent(url.pathname);
-    if(name==='/api/auth'||name==='/api/tmdb'||name==='/api/login-slides'){
+    if(name==='/api/auth'||name==='/api/tmdb'||name==='/api/login-slides'||name==='/api/sync'||name==='/api/admin'){
       req.query=Object.fromEntries(url.searchParams);
-      if(['POST','PATCH'].includes(req.method)){
-        let body='';for await(const chunk of req){body+=chunk;if(body.length>2048){res.writeHead(413);res.end();return;}}
+      if(['POST','PATCH','PUT','DELETE'].includes(req.method)){
+        const maxBytes=(name==='/api/sync'||name==='/api/auth'||name==='/api/admin')?524288:2048;
+        let body='';for await(const chunk of req){body+=chunk;if(body.length>maxBytes){res.writeHead(413);res.end();return;}}
         req.body=body;
       }
-      const handler=name==='/api/auth'?auth:name==='/api/tmdb'?tmdb:loginSlides;
+      const handler=name==='/api/auth'?auth:name==='/api/tmdb'?tmdb:name==='/api/login-slides'?loginSlides:name==='/api/sync'?sync:admin;
       return await handler(req,res);
     }
     const file=resolve(root,`.${name==='/'?'/index.html':name}`);

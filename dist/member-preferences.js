@@ -1,5 +1,10 @@
 ((root) => {
   const members = ['wakengwapo', 'kdumangas', 'cheshe', 'joemme', 'guest'];
+  const registerAccount = username => {
+    if (typeof username === 'string' && /^[a-z0-9][a-z0-9._-]{1,29}$/.test(username) && !members.includes(username)) {
+      members.push(username);
+    }
+  };
   const uiThemes = ['crimson', 'midnight', 'rose', 'emerald', 'violet', 'amber', 'daylight'];
   const defaults = { quality: '480', motion: true, server: '', theme: 'light', uiTheme: 'crimson' };
   function create(storage) {
@@ -19,6 +24,7 @@
       catch { return { ...defaults }; }
     }
     return {
+      registerAccount,
       uiThemes,
       read,
       save(username, changes) {

@@ -44,6 +44,17 @@ function certification(item, type) {
   return (countries.find(entry => entry.iso_3166_1 === 'PH') || countries.find(entry => entry.iso_3166_1 === 'US'))?.rating || '';
 }
 
+function pickTrailer(videos) {
+  const list = (videos?.results || []).filter(v => v && v.site === 'YouTube' && /^[A-Za-z0-9_-]{6,20}$/.test(v.key || ''));
+  if (!list.length) return null;
+  list.sort((a, b) =>
+    Number(b.official === true) - Number(a.official === true) ||
+    Number(b.type === 'Trailer') - Number(a.type === 'Trailer') ||
+    Number(b.type === 'Teaser') - Number(a.type === 'Teaser')
+  );
+  return { key: list[0].key, name: String(list[0].name || 'Official Trailer').slice(0, 120) };
+}
+
 function formatTitle(item, typeHint, genresByType) {
   if (item.adult) return null;
   const type = item.media_type === 'tv' || item.media_type === 'movie' ? item.media_type : typeHint;
@@ -54,6 +65,10 @@ function formatTitle(item, typeHint, genresByType) {
     ? item.seasons.filter(season => season.season_number > 0).map(season => season.episode_count)
     : undefined;
   const seasonCount = seasons?.length || item.number_of_seasons;
+  const trailer = item.videos ? pickTrailer(item.videos) : null;
+  const recommendations = item.recommendations?.results
+    ? item.recommendations.results.map(rec => formatTitle(rec, type, genresByType)).filter(Boolean).slice(0, 10)
+    : undefined;
 
   return {
     id: item.id,
@@ -68,7 +83,9 @@ function formatTitle(item, typeHint, genresByType) {
     description: item.overview || 'No description is available for this title yet.',
     ...(item.images ? { logo: titleLogo(item.images) } : {}),
     ...(item.credits || item.aggregate_credits ? { cast: ((item.credits || item.aggregate_credits).cast || []).filter(person => !person.adult).slice(0, 12).map(formatPerson) } : {}),
-    ...(seasons ? { seasons } : {})
+    ...(seasons ? { seasons } : {}),
+    ...(trailer ? { trailer } : {}),
+    ...(recommendations?.length ? { recommendations } : {})
   };
 }
 
@@ -194,9 +211,29 @@ module.exports = async function handler(req, res) {
       const type = req.query.type === 'tv' ? 'tv' : 'movie';
       const id = Number.parseInt(req.query.id, 10);
       if (!Number.isInteger(id) || id < 1) return send(res, 400, { error: 'A valid title ID is required' });
-      const append = type === 'movie' ? 'release_dates,credits' : 'content_ratings,aggregate_credits';
+      const append = type === 'movie'
+        ? 'release_dates,credits,videos,recommendations'
+        : 'content_ratings,aggregate_credits,videos,recommendations';
       const item = await tmdb(`/${type}/${id}`, { append_to_response: append });
       return send(res, 200, { result: formatTitle(item, type, genres) });
+    }
+
+    if (mode === 'season') {
+      const id = Number.parseInt(req.query.id, 10);
+      const seasonNumber = Number.parseInt(req.query.season, 10);
+      if (!Number.isInteger(id) || id < 1 || !Number.isInteger(seasonNumber) || seasonNumber < 1 || seasonNumber > 100) {
+        return send(res, 400, { error: 'A valid series ID and season number are required' });
+      }
+      const data = await tmdb(`/tv/${id}/season/${seasonNumber}`);
+      const episodes = (data.episodes || []).map(ep => ({
+        episodeNumber: ep.episode_number,
+        name: ep.name || `Episode ${ep.episode_number}`,
+        overview: ep.overview || '',
+        still: ep.still_path ? `${IMAGE_BASE}/w500${ep.still_path}` : '',
+        runtime: ep.runtime ? runtimeLabel(ep.runtime) : '',
+        airDate: ep.air_date || ''
+      }));
+      return send(res, 200, { season: seasonNumber, name: data.name || `Season ${seasonNumber}`, episodes });
     }
 
     const page = boundedPage(req.query.page);
