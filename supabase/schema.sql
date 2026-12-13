@@ -90,8 +90,8 @@ alter table public.login_attempts enable row level security;
 -- Seed default club accounts (safe to re-run; preserves existing passwords/names/avatars).
 insert into public.members (username, display_name, salt, hash, version)
 values
-  ('wakengwapo', 'waken', '58bc4ded99a2fd8ebcfff8b5ec1e866ab85bb48dc1426a27', '14cdbd44f5f50b6eae7f667745d215340452dda57e96263fe0f299d3735cdea26db7f7d39b761b326c71cfb3755eee636334942736d6902f483b044749a6c942', '0'),
-  ('kdumangas', 'kristine', '8a7e54af4ab849f0b47c32bfaf78121528dff9afe1485caa', 'a3b74789030503b204bb0547381fce04ee2c0c6c6fd2ae1ae7873e03318a1aea7898d9798578206055f9d48d24d2b9fc139680b2085c04bd17ed0fb088329ed9', '0'),
+  ('wakengwapo', 'waken', '2d5e7f7a699bbc6e060ec4599d01232342920fe73bde38ce', 'e8c306558371b36553f9ad577415784fb86232d60b31d614f7af0af8c4daf7f29454444ea10d14ce30c4c119b76982fbe940721e6285a17a85a2489d6c18b040', '0'),
+  ('kdumangas', 'kristine', '68764bebca03e59ec5481c9c8edee13165e00cc14c18bd38', 'b9be4a553c78ea8f2aa017f8b132c38e3f2486b68072d04b99c9eaf1d1525b7e9584bd2e72617ce53a5f4cf5bf563e4b6e4eb90dc690a868815e0fc3ecb0ee22', '0'),
   ('cheshe', 'cheshe', 'b48a77f58e49ff7576e11de34eb5125ed23fd15ef6572dbd', 'b8beef9a3babe93c1d7b5e645866680f828b9366958de51a2abd8bed06b51ca8e3d5d9888572a0a360962cb644aacbaa019d1a1c589d559e1c9feff6bb0d5565', '0'),
   ('joemme', 'joemme', '74d7b22e22533b349350a8348f7dae95fdb0d32794b6144e', '38a2d095dcdd83d20dc7e1fd79e139e33e218609f58a432c0005eeeb139f1e6a7be9b9db2e0e3f6bfde79cdd728d8be2e73382e10bd26ad03843ef7a3290ce6c', '0'),
   ('guest', 'guest', '511de4c896c7d074f7554fef99ee6b30abfc5a02bc6e4086', 'afcf19a1957ae34e228b18fae23a01f82dfb1dd965179c12dd3bb3a62d4b3c83fae973563a11dc65c09c89e78bbfeae7ac8b4a6db348b1666a9375e83f0d18d8', '0')
