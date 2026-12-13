@@ -141,6 +141,7 @@ module.exports = async function handler(req, res) {
     await writeMember(member, active.etag);
     return json(res, 200, { authenticated: true, ...publicMember(member), message: 'Your name has been updated.' });
   } catch (error) {
+    console.error('auth error:', error.status || 503, error.message);
     return json(res, error.status || 503, { error: error.status === 409 ? error.message : 'Account services are temporarily unavailable. Please try again.' });
   }
 };
