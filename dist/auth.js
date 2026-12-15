@@ -121,7 +121,10 @@
     passwordWrap.classList.add('is-shaking');
     passwordWrap.addEventListener('animationend', () => passwordWrap.classList.remove('is-shaking'), { once: true });
   }
+  let activeLoginUsername = '';
   function selectProfile(username) {
+    activeLoginUsername = username || '';
+    if (username && form.username.value !== username) form.username.value = username;
     const meta = profileMeta[username] || { name: username || 'Member', room: 'SIGNING IN AS', greeting: 'Welcome back.' };
     profileChoices().forEach(button => button.setAttribute('aria-pressed', String(button.dataset.loginMember === username)));
     document.body.dataset.loginMember = username === 'kdumangas' ? 'kristine' : username === 'wakengwapo' ? 'waken' : (username || 'waken');
@@ -306,10 +309,11 @@
     if (submitLabel) submitLabel.textContent = 'Signing in…';
     setMessage('');
     try {
+      const loginUser = (activeLoginUsername || form.username.value || '').trim().toLowerCase();
       const response = await authFetch({
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: form.username.value, password: password.value })
+        body: JSON.stringify({ username: loginUser, password: password.value })
       });
       const data = await parseAuthJson(response);
       if (!response.ok || !data.authenticated) throw new Error(data.error || 'Please try again.');

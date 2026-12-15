@@ -19,7 +19,7 @@
   <script src="entrance.js?v=4" defer></script>
   <script src="experience.js?v=cinematic3" defer></script>
   <script src="member-preferences.js?v=themes2" defer></script>
-  <script src="auth.js?v=themes3" defer></script>
+  <script src="auth.js?v=themes4" defer></script>
   <script src="admin.js?v=1" defer></script>
   <script src="login-scene.js?v=cinematic3" defer></script>
   <script src="preferences.js?v=pink1" defer></script>
@@ -122,8 +122,8 @@
         <div class="selected-profile" id="selectedProfile"><span class="profile-avatar selected-profile-avatar" id="loginSelectedAvatar" data-avatar="wakengwapo"></span><span><small id="loginSelectedRoom">SCREENING ROOM</small><strong id="loginSelectedName">Waken</strong></span></div>
         <h2 id="loginTitle">Welcome back.</h2><p class="login-intro">Enter your password to continue your movie night.</p>
         <form id="loginForm" aria-describedby="loginMessage">
-          <div class="login-field login-username-field"><label class="form-label" for="username">Username</label><div class="login-input-wrap"><svg><use href="#i-user"/></svg><input class="form-control" id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required maxlength="80" autocapitalize="none" spellcheck="false"></div></div>
-          <div class="login-field"><label class="form-label" for="password">Password</label><div class="login-input-wrap password-field" id="passwordWrap"><svg><use href="#i-shield"/></svg><input class="form-control" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="256"><button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div></div>
+          <div class="login-field login-username-field"><label class="form-label" for="username">Username</label><div class="login-input-wrap"><svg><use href="#i-user"/></svg><input class="form-control" id="username" name="username" type="text" placeholder="Enter your username" autocomplete="off" required maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
+          <div class="login-field"><label class="form-label" for="password">Password</label><div class="login-input-wrap password-field" id="passwordWrap"><svg><use href="#i-shield"/></svg><input class="form-control" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="256" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div></div>
           <div class="login-options"><label><input type="checkbox" id="rememberUsername"> Remember this profile</label><span id="capsLockHint" hidden>Caps Lock is on</span></div>
           <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
           <button class="button button-primary w-full" id="loginSubmit" type="submit" disabled><span class="login-submit-spinner" aria-hidden="true"></span><span class="login-submit-label">Sign in</span><svg class="login-submit-arrow"><use href="#i-arrow"/></svg></button>
