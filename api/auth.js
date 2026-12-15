@@ -86,6 +86,7 @@ module.exports = async function handler(req, res) {
       if (req.query?.mode === 'profiles') {
         const profiles = await listMembers();
         return json(res, 200, {
+          cloud: isSupabaseConfigured(),
           profiles: profiles.map(p => ({ username: p.username, displayName: p.displayName, avatar: p.avatar, isSeed: p.isSeed }))
         });
       }
